@@ -12,12 +12,34 @@ Every tool call an agent wants to make is judged against a policy *before* it ru
 
 Built for the **LabLab `Agent Stack 48` AI Agents Hackathon** (Dec 12–14, 2026).
 
+```mermaid
+flowchart LR
+    A["Agent / MCP client"] -->|"tool call + params"| G{"ConsentGate<br/>policy engine"}
+    G -->|"ALLOW"| T["Tool executes"]
+    G -->|"BLOCK"| X["Refused — never executed"]
+    G -->|"ASK"| Q["Human approval queue"]
+    Q -->|"Approve"| T
+    Q -->|"Reject / timeout"| X
+    T --> L[("SHA-256 chained<br/>audit log")]
+    X --> L
 ```
-Agent / MCP client ──▶ ConsentGate ──▶ Policy engine ──▶ ALLOW ──▶ Tool runs
-                             │                              │
-                             │                              └── BLOCK ──▶ Tool never runs
-                             └── ASK ──▶ Human approval queue (dashboard) ──▶ Approve? ──▶ Tool runs
-                                                                    └── Reject / timeout ──▶ nothing runs
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Agent (MCP)
+    participant C as ConsentGate
+    participant H as Human (dashboard)
+    participant T as Tool
+    A->>C: pay_invoice(INV-2041, 500 USD)
+    C->>C: policy → ASK (amount > 100)
+    C-->>H: request.created (params, risk, rule)
+    Note over A: the MCP call is blocked,<br/>nothing has been paid
+    H-->>C: approve (reviewer: ethan)
+    C->>T: execute
+    T-->>C: receipt
+    C-->>A: outcome=approved + result
+    C->>C: audit: gate.evaluate → request.approved → tool.executed
 ```
 
 ---

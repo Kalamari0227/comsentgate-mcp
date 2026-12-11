@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "consentgate"
+version = "0.1.0"
+description = "Policy-driven Human-in-the-Loop security gateway for MCP & AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ethan (Kalamari0227)" }]
+keywords = ["mcp", "ai-agents", "security", "human-in-the-loop", "policy", "fastapi"]
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "pydantic>=2.5",
+    "PyYAML>=6.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "httpx>=0.27"]
+
+[project.scripts]
+consentgate = "consentgate.server:main"
+consentgate-mcp = "consentgate.mcp_server:main"
+
+[tool.setuptools]
+packages = ["consentgate"]
+
+[tool.setuptools.package-data]
+consentgate = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

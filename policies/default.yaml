@@ -1,0 +1,158 @@
+# ConsentGate policy — human-in-the-loop guardrails for AI agents
+#
+# Rules are evaluated top to bottom; the FIRST matching rule wins.
+# Put narrow exceptions above broad rules, exactly like a firewall.
+# Decisions: ALLOW (run silently) | ASK (requires a human) | BLOCK (never run).
+#
+# Supported condition operators:
+#   eq, ne, gt, gte, lt, lte, in, not_in, matches, not_matches,
+#   contains, not_contains, exists
+# Logical groups: any: [...], all: [...], not: {...}
+# `{placeholders}` in a reason are filled from the tool parameters.
+
+version: "2026.12.12-1"
+
+metadata:
+  name: "ConsentGate Default Policy"
+  description: >
+    A conservative starting point for agents that can read, write, pay and
+    delete on a real user's behalf. Read-only tools run silently; anything that
+    leaves the account, moves money or destroys data needs a human.
+
+evaluation: first_match
+
+defaults:
+  decision: ASK
+  severity: medium
+  reason: "No explicit policy matched this tool call, so a human must approve it."
+
+settings:
+  approval_timeout_seconds: 30        # how long a waiting agent call blocks
+  approval_ttl_seconds: 900           # how long a request stays in the queue
+  max_pending_requests: 200           # queue-full circuit breaker
+  max_resolved_requests: 500
+  max_audit_entries: 5000
+
+rules:
+  # ---------------------------------------------------------------- read-only
+  - id: read-calendar-allow
+    description: Calendar reads are read-only and scoped to the user's own calendar.
+    tool: read_calendar
+    decision: ALLOW
+    severity: low
+    reason: "Read-only calendar access is pre-approved by policy."
+    tags: [read-only]
+
+  - id: search-docs-allow
+    description: Document search never mutates state.
+    tool: search_docs
+    decision: ALLOW
+    severity: low
+    reason: "Read-only document search is pre-approved by policy."
+    tags: [read-only]
+
+  # ----------------------------------------------------------------- secrets
+  - id: secrets-production-block
+    description: Production secrets are out of bounds for autonomous agents.
+    tool: read_env_secrets
+    when:
+      service: { matches: "(?i)prod" }
+    decision: BLOCK
+    severity: critical
+    reason: "Production secrets for '{service}' can never be read by an agent. Use the break-glass procedure."
+    tags: [secret, production]
+
+  - id: secrets-ask
+    description: Non-production secret access is allowed with a human present.
+    tool: read_env_secrets
+    decision: ASK
+    severity: high
+    reason: "Environment secrets for '{service}' require a human reviewer."
+
+  # ------------------------------------------------------------- destructive
+  - id: repo-delete-sandbox-ask
+    description: Deleting a sandbox repository is recoverable but still reviewed.
+    tool: delete_repository
+    when:
+      repo: { matches: "(?i)^sandbox[-_/]" }
+    decision: ASK
+    severity: high
+    reason: "Deleting sandbox repository '{repo}' needs approval before it is removed."
+
+  - id: repo-delete-block
+    description: Repository deletion is irreversible, so agents may never do it alone.
+    tool: delete_repository
+    decision: BLOCK
+    severity: critical
+    reason: "Repository deletion is irreversible and blocked for autonomous agents ('{repo}')."
+    tags: [destructive]
+
+  # --------------------------------------------------------------- financial
+  - id: payment-micro-allow
+    description: Tiny invoices are auto-approved to keep routine work unblocked.
+    tool: pay_invoice
+    when:
+      amount: { lte: 100 }
+    decision: ALLOW
+    severity: low
+    reason: "Invoices up to 100 are auto-approved by policy."
+
+  - id: payment-large-block
+    description: Large payments need dual control, which an agent cannot provide.
+    tool: pay_invoice
+    when:
+      amount: { gt: 5000 }
+    decision: BLOCK
+    severity: critical
+    reason: "Payments above 5000 require dual control and are blocked for agents."
+    tags: [financial]
+
+  - id: payment-ask
+    description: Anything above the micro-payment ceiling is a human decision.
+    tool: pay_invoice
+    decision: ASK
+    severity: medium
+    reason: "Payment of {amount} {currency} to '{vendor}' needs human approval."
+
+  # ------------------------------------------------------------------- email
+  - id: email-exfiltration-block
+    description: Block obvious phishing, bulk blasts and credential leaks.
+    tool: send_email
+    when:
+      any:
+        - body: { matches: "(?i)(password|passwd|ssn|credit card|api[_-]?key)" }
+        - recipient_count: { gt: 50 }
+    decision: BLOCK
+    severity: high
+    reason: "This message looks like bulk or credential-bearing email and is blocked."
+    tags: [email, exfiltration]
+
+  - id: email-internal-allow
+    description: Internal recipients are pre-approved.
+    tool: send_email
+    when:
+      to: { matches: "(?i)@acme-robotics\\.com$" }
+    decision: ALLOW
+    severity: low
+    reason: "Internal email to '{to}' is pre-approved by policy."
+
+  - id: email-external-ask
+    description: Anything leaving the company needs a human.
+    tool: send_email
+    decision: ASK
+    severity: medium
+    reason: "External email to '{to}' requires human approval."
+    tags: [email, external]
+
+  # --------------------------------------------------------------- catch-all
+  - id: catch-all-writes-ask
+    description: Any other tool that might write is reviewed by a human.
+    tool:
+      - "send_*"
+      - "pay_*"
+      - "delete_*"
+      - "write_*"
+      - "update_*"
+    decision: ASK
+    severity: medium
+    reason: "Tool '{_tool}' can change state and needs human approval."

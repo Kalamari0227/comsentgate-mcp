@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ConsentGate — Human-in-the-Loop Gateway for AI Agents</title>
+  <meta name="description" content="Policy-driven ALLOW / ASK / BLOCK gateway for MCP tool calls, with a live approval queue and tamper-evident audit trail." />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 5v9c0 8-5.4 13-12 14C9.4 29 4 24 4 16V7z' fill='%230c1219' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M11 16.5l3.5 3.5L21 13' fill='none' stroke='%234ade80' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2l12 5v9c0 8-5.4 13-12 14C9.4 29 4 24 4 16V7z" fill="rgba(56,189,248,.08)" stroke="#38bdf8" stroke-width="1.6"/>
+        <path d="M11 16.5l3.5 3.5L21 13" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1>ConsentGate<span class="version">MCP</span></h1>
+        <p>Human-in-the-loop security gateway for AI agents</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="pill" id="conn-pill"><span class="dot"></span><span id="conn-text">connecting…</span></span>
+      <span class="pill mono" id="policy-pill">policy —</span>
+      <button class="btn ghost" id="reset-btn" title="Clear the queue and audit trail">Reset demo</button>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Key metrics">
+    <article class="kpi allow">
+      <span class="kpi-label">Allowed</span>
+      <strong id="kpi-allow">0</strong>
+      <span class="kpi-foot">auto-approved by policy</span>
+    </article>
+    <article class="kpi ask">
+      <span class="kpi-label">Awaiting human</span>
+      <strong id="kpi-pending">0</strong>
+      <span class="kpi-foot" id="kpi-ask-foot">0 asks in total</span>
+    </article>
+    <article class="kpi block">
+      <span class="kpi-label">Blocked</span>
+      <strong id="kpi-block">0</strong>
+      <span class="kpi-foot">never executed</span>
+    </article>
+    <article class="kpi audit">
+      <span class="kpi-label">Audit entries</span>
+      <strong id="kpi-audit">0</strong>
+      <span class="kpi-foot" id="kpi-chain">hash chain —</span>
+    </article>
+  </section>
+
+  <main class="grid">
+    <section class="panel span-7" id="sim-panel">
+      <header class="panel-head">
+        <div>
+          <h2>Agent simulator</h2>
+          <p class="sub">Press a button to make the agent request a tool call. Every call goes through the gate.</p>
+        </div>
+        <button class="btn primary" id="run-demo">▶ Run full demo</button>
+      </header>
+
+      <div class="scenarios" id="scenarios"></div>
+
+      <div class="panel-divider">
+        <span>Agent activity</span>
+        <span class="mono muted" id="activity-count">0 events</span>
+      </div>
+      <ul class="timeline" id="timeline">
+        <li class="timeline-empty">No activity yet — run a scenario above.</li>
+      </ul>
+    </section>
+
+    <section class="panel span-5" id="approvals-panel">
+      <header class="panel-head">
+        <div>
+          <h2>Pending approvals <span class="count" id="pending-count">0</span></h2>
+          <p class="sub">A human decides before anything leaves the account.</p>
+        </div>
+      </header>
+      <div class="approvals" id="approvals">
+        <div class="empty">
+          <span class="empty-icon">✓</span>
+          <p>Nothing waiting. The agent is idle or everything was auto-approved.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel span-8" id="audit-panel">
+      <header class="panel-head">
+        <div>
+          <h2>Audit trail</h2>
+          <p class="sub">Every decision, approval and execution — chained with SHA-256.</p>
+        </div>
+        <span class="pill ok" id="chain-badge">chain verified</span>
+      </header>
+      <div class="audit-scroll">
+        <table class="audit">
+          <thead>
+            <tr><th>#</th><th>Time</th><th>Event</th><th>Tool</th><th>Decision</th><th>Summary</th><th>Hash</th></tr>
+          </thead>
+          <tbody id="audit-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel span-4" id="policies-panel">
+      <header class="panel-head">
+        <div>
+          <h2>Active policies</h2>
+          <p class="sub">Toggle a rule to see the verdict change live.</p>
+        </div>
+      </header>
+      <ul class="policies" id="policies"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>ConsentGate MCP v0.1 — policy-driven <code>ALLOW</code> / <code>ASK</code> / <code>BLOCK</code> for MCP tool calls.</span>
+    <span class="mono"><a href="/docs">API docs</a> · <a href="/api/v1/policies">policy JSON</a> · <a href="/api/v1/audit">audit JSON</a></span>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

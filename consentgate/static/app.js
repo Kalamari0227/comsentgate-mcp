@@ -523,6 +523,10 @@
         renderStats();
       }
       setConnection(true);
+      // Re-sync anything missed while the stream was down.
+      refreshPending();
+      loadAudit();
+      loadPolicies();
     });
 
     source.addEventListener("request.created", (event) => {

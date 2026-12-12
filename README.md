@@ -94,7 +94,7 @@ the dangerous thing *done*.
 ## 4. Quickstart
 
 ```bash
-git clone https://github.com/Kalamari0227/consentgate-mcp.git
+git clone https://github.com/Kalamari0227/comsentgate-mcp.git
 cd consentgate-mcp
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -297,7 +297,9 @@ consentgate-mcp/
 │   └── static/          # index.html · styles.css · app.js  (no build step)
 ├── policies/default.yaml
 ├── tests/               # test_policy.py · test_api.py · test_mcp.py
+├── ci/                  # GitHub Actions pytest matrix (see ci/README.md)
 ├── docs/DEMO.md         # 90-second demo script + submission checklist
+├── docs/LABLAB-SUBMISSION.md   # Agent Stack 48 submission pack
 ├── pyproject.toml · requirements.txt · Makefile · LICENSE · README.md
 ```
 
@@ -345,3 +347,5 @@ Postgres is a contained change.
 MIT — see [LICENSE](LICENSE).
 
 Built by **Ethan (@Kalamari0227)** for LabLab *Agent Stack 48*, December 2026.
+
+Repo: https://github.com/Kalamari0227/comsentgate-mcp · Track 2 (Tools & Toolkits for AI Agents).

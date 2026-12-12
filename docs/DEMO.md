@@ -66,7 +66,7 @@ Claude Desktop 연동 후 프롬프트:
 | Hackathon | Agent Stack 48 — https://lablab.build/ai-hackathons/agent-stack-48-ai-agents-hackathon |
 | Project name | `ConsentGate MCP` |
 | Tagline | "Policy-driven human-in-the-loop security gateway for MCP tools and AI agents." |
-| Repo | https://github.com/Kalamari0227/consentgate-mcp |
+| Repo | https://github.com/Kalamari0227/comsentgate-mcp |
 | Tech tags | Python, FastAPI, MCP, AI Agents, Security, Human-in-the-Loop, Policy Engine |
 | Video | 90초 데모 (YouTube unlisted 또는 직접 업로드) |
 | Description | README의 §1 문제 정의 + §2 아이디어 + §4 데모 시나리오를 3문단으로 압축 |

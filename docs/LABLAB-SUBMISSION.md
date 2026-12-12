@@ -91,7 +91,8 @@ cover the policy semantics, the approval lifecycle, the audit chain and a real M
 ```
 Python 3.10+ · FastAPI · MCP (Model Context Protocol) Python SDK, stdio transport · Pydantic ·
 Server-Sent Events · declarative YAML policy DSL · SHA-256 hash-chained audit log ·
-vanilla HTML/CSS/JS dashboard (no build step) · pytest (68 tests) · GitHub Actions CI
+vanilla HTML/CSS/JS dashboard (no build step) · pytest (68 tests) · GitHub Actions workflow
+(pytest matrix on 3.10 and 3.12)
 ```
 
 Tags for the tag picker: `Python`, `FastAPI`, `MCP`, `AI Agents`, `Security`,
@@ -214,4 +215,6 @@ python -m consentgate        # http://127.0.0.1:8000
 - [ ] MCP client scene recorded (agent gets BLOCKED, then an email blocked until approved)
 - [ ] Video uploaded as Unlisted, link pasted above and into the form
 - [ ] Repo public, MIT licence visible, README links resolve
+- [ ] (optional) Enable CI: add `ci/github-actions-tests.yml` as `.github/workflows/tests.yml` on
+      GitHub so the Actions tab shows a green run for the judges
 - [ ] Submit before **2026-12-14 00:00 KST** (15:00 UTC) — an hour before the brief's stated cutoff

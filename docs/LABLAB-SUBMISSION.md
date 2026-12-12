@@ -36,7 +36,7 @@ Agents get hands. Humans keep the veto — a policy-enforced consent gate for ev
 Alternative, shorter:
 
 ```
-Ordinary MCP server, unordinary permissions: ALLOW, ASK or BLOCK before any tool runs.
+An MCP server with a conscience: ALLOW, ASK or BLOCK before any tool call runs.
 ```
 
 ### Track
